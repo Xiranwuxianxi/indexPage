@@ -46,6 +46,13 @@ if [[ ${SSH_ORIGINAL_COMMAND:-} == prepare ]]; then
   exit 0
 fi
 
+if [[ ${SSH_ORIGINAL_COMMAND:-} =~ ^rollback[[:space:]](/assets/index-[A-Za-z0-9_-]+\.js)$ ]]; then
+  grep -F "${BASH_REMATCH[1]}" "$webroot/index.html" >/dev/null
+  install -m 0644 "$app/previous.html" "$webroot/.indexpage-next.html"
+  mv -fT "$webroot/.indexpage-next.html" "$webroot/index.html"
+  exit 0
+fi
+
 [[ ${SSH_ORIGINAL_COMMAND:-} == publish ]]
 test -d "$webroot/assets"
 tar --no-same-owner --no-same-permissions -xzf - -C "$staging"
@@ -54,10 +61,6 @@ asset=$(grep -oE '/assets/index-[A-Za-z0-9_-]+\.js' "$staging/index.html")
 test -s "$staging$asset"
 rsync -r --delay-updates --exclude=/index.html "$staging/" "$webroot/"
 cp -p "$webroot/index.html" "$staging/previous.html"
+mv -fT "$staging/previous.html" "$app/previous.html"
 install -m 0644 "$staging/index.html" "$webroot/.indexpage-next.html"
 mv -fT "$webroot/.indexpage-next.html" "$webroot/index.html"
-if ! curl -fsS --max-time 10 --resolve xiranya.cn:443:127.0.0.1 \
-       https://xiranya.cn/ | grep -F "$asset" >/dev/null; then
-  mv -fT "$staging/previous.html" "$webroot/index.html"
-  exit 1
-fi

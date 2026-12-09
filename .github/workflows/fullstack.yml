@@ -167,5 +167,16 @@ jobs:
         run: |
           npm ci
           npm run build
+          asset=$(grep -oE '/assets/index-[A-Za-z0-9_-]+\.js' dist/index.html)
           tar -czf "$RUNNER_TEMP/indexpage-frontend.tar.gz" -C dist .
           ssh -F ~/.ssh/indexpage-config indexpage-frontend publish < "$RUNNER_TEMP/indexpage-frontend.tar.gz"
+          for attempt in {1..8}; do
+            if curl -fsS --max-time 12 "https://xiranya.cn/?release=$GITHUB_SHA" \
+              | grep -F "$asset" >/dev/null; then
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::The public homepage did not return the deployed asset"
+          ssh -F ~/.ssh/indexpage-config indexpage-frontend "rollback $asset"
+          exit 1

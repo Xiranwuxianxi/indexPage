@@ -103,34 +103,21 @@ docker compose up --no-deps --build --force-recreate frontend-builder && docker 
 docker compose exec mysql sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction "$MYSQL_DATABASE"' > backup-$(date +%F).sql
 ```
 
-### 6. GitHub Actions：CI 与部署
+### 6. GitHub Actions 发布到前后端服务器
 
-工作流文件：`.github/workflows/fullstack.yml`。
+在 GitHub Actions 运行 **CI / Deploy**，选择 `fullstack-docker` 分支并开启 `deploy`，或执行：
 
-| 触发方式                                   | 做什么                                                     | 动服务器吗 |
-| ------------------------------------------ | ---------------------------------------------------------- | ---------- |
-| 推送任意分支、提 PR                        | 后端 `mvn verify`、前端测试+构建、Docker 镜像构建          | **不动**   |
-| Actions 页面 → CI / Deploy → Run workflow   | 上面的检查全部通过后，SSH 到服务器执行 Compose 发布        | 部署       |
-| 推送到 `main`/`master` 且仓库变量 `AUTO_DEPLOY=true` | 同上，推送即自动部署                              | 部署       |
+```bash
+gh workflow run fullstack.yml --ref fullstack-docker -f deploy=true
+```
 
-**默认推送只做检查，不会部署。**确认手动部署没问题后，如果想要推送即上线，到 Settings → Secrets and variables → Actions → **Variables** 新建 `AUTO_DEPLOY`，值填 `true`。
+推送和 PR 默认只运行检查。设置仓库变量 `AUTO_DEPLOY=true` 后，推送到部署分支会自动发布。`INDEXPAGE_DEPLOY_BRANCH` 可指定部署分支，默认为 `fullstack-docker`。
 
-部署步骤：检查 Secrets → 检查服务器已装 `docker compose` 且存在 `.env` → rsync 源码（不同步 `.env`、`.git`，不加 `--delete`）→ `docker compose up -d --build` → 重新生成前端静态文件 → 访问 `/api/v1/home` 做健康检查，失败时打印后端日志。数据卷不会被删除。
+检查通过后，Actions 构建 JAR 和 Java 21 运行时。腾讯云更新现有的 `indexpage-backend.service`，沿用现有服务配置和 MySQL。阿里云通过已有的 `127.0.0.1:18092` SSH 转发处理 `/api/v1/`。发布验证首页及搜索 API，再从线上 API 取内容构建 SEO 页面并更新独立的 `IndexPage` 站点目录。后端健康检查失败时恢复上一个 JAR，首页验证失败时恢复上一个 `index.html`。
 
-在 Settings → Secrets and variables → Actions → **Secrets** 配置：
+管理员分别将 `.github/deploy/backend.sh` 和 `.github/deploy/frontend.sh` 安装到两台服务器的 `/opt/indexpage/ci-deploy.sh` 和 `/opt/indexpage-frontend/ci-deploy.sh`。对应的 CI SSH 公钥在各服务器的 `authorized_keys` 中以 `restrict,command="<脚本绝对路径>"` 限定部署操作。调整部署脚本后，同步更新对应服务器上的副本。
 
-| Secret               | 必填 | 内容                                                                    |
-| -------------------- | ---- | ----------------------------------------------------------------------- |
-| `DEPLOY_HOST`        | 是   | 服务器 IP 或域名                                                        |
-| `DEPLOY_USER`        | 是   | SSH 用户，需能执行 `docker compose`（在 `docker` 组或是 root）            |
-| `DEPLOY_KEY`         | 是   | 该用户的 SSH 私钥（公钥放在服务器 `~/.ssh/authorized_keys`）              |
-| `APP_DEPLOY_PATH`    | 是   | Compose 项目目录，如 `/opt/xiran-platform`                              |
-| `DEPLOY_PORT`        | 否   | SSH 端口，默认 22                                                       |
-| `DEPLOY_KNOWN_HOSTS` | 否   | `ssh-keyscan -p 22 服务器IP` 的输出（核对过指纹）；不填则自动 keyscan 并给出警告 |
-
-> 部署目录用的是新的 `APP_DEPLOY_PATH`，**刻意不复用**旧的 `DEPLOY_PATH`。旧值通常指向静态网站根目录（如 `/var/www/...`），把整个源码同步进去会把源码暴露到公网。
-
-首次自动部署前，先在服务器上手动完成一次：创建 `APP_DEPLOY_PATH` 目录、放好 `.env`（见第 2 步）。
+GitHub Actions 读取 `INDEXPAGE_BACKEND_` 和 `INDEXPAGE_FRONTEND_` 两组 Secrets。每组包含 `HOST`、`PORT`、`KEY` 和 `KNOWN_HOST`。`KNOWN_HOST` 使用已核对的 SSH 服务器公钥，非标准端口使用 `[host]:port` 格式。
 
 ---
 

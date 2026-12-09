@@ -2,7 +2,7 @@ name: CI / Deploy
 
 # 推送任意分支或 PR：自动跑测试与构建检查（不会动服务器）
 # 部署：在 Actions 页面手动点 "Run workflow"，
-#       或把仓库变量 AUTO_DEPLOY 设为 true 后，推送到 main/master 时自动部署
+#       或把仓库变量 AUTO_DEPLOY 设为 true 后，推送到部署分支时自动部署
 on:
   pull_request:
   push:
@@ -77,89 +77,95 @@ jobs:
           docker compose build backend frontend-builder frontend
 
   deploy:
-    name: 部署到服务器
+    name: Publish to backend and frontend
     needs: [backend, frontend, compose]
     if: >-
-      github.event_name != 'pull_request' &&
-      (
-        (github.event_name == 'workflow_dispatch' && inputs.deploy) ||
-        (github.event_name == 'push' && vars.AUTO_DEPLOY == 'true' &&
-          (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'))
-      )
-    runs-on: ubuntu-latest
+      github.ref_name == (vars.INDEXPAGE_DEPLOY_BRANCH || 'fullstack-docker') &&
+      ((github.event_name == 'workflow_dispatch' && inputs.deploy) ||
+       (github.event_name == 'push' && vars.AUTO_DEPLOY == 'true'))
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
     environment: production
     env:
-      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-      DEPLOY_PORT: ${{ secrets.DEPLOY_PORT || '22' }}
-      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-      APP_DEPLOY_PATH: ${{ secrets.APP_DEPLOY_PATH }}
+      BACKEND_HOST: ${{ secrets.INDEXPAGE_BACKEND_HOST }}
+      BACKEND_PORT: ${{ secrets.INDEXPAGE_BACKEND_PORT }}
+      BACKEND_KEY: ${{ secrets.INDEXPAGE_BACKEND_KEY }}
+      BACKEND_KNOWN_HOST: ${{ secrets.INDEXPAGE_BACKEND_KNOWN_HOST }}
+      FRONTEND_HOST: ${{ secrets.INDEXPAGE_FRONTEND_HOST }}
+      FRONTEND_PORT: ${{ secrets.INDEXPAGE_FRONTEND_PORT }}
+      FRONTEND_KEY: ${{ secrets.INDEXPAGE_FRONTEND_KEY }}
+      FRONTEND_KNOWN_HOST: ${{ secrets.INDEXPAGE_FRONTEND_KNOWN_HOST }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: indexPage/package-lock.json
 
-      - name: 检查部署配置
+      - name: Prepare SSH connections
         run: |
-          missing=""
-          for v in DEPLOY_HOST DEPLOY_USER APP_DEPLOY_PATH; do
-            [ -n "${!v}" ] || missing="$missing $v"
+          for name in BACKEND_HOST BACKEND_PORT BACKEND_KEY BACKEND_KNOWN_HOST FRONTEND_HOST FRONTEND_PORT FRONTEND_KEY FRONTEND_KNOWN_HOST; do
+            [[ -n "${!name}" ]] || { echo "::error::Missing deployment setting: $name"; exit 1; }
           done
-          [ -n "${{ secrets.DEPLOY_KEY }}" ] || missing="$missing DEPLOY_KEY"
-          if [ -n "$missing" ]; then
-            echo "::error::缺少 Secrets:$missing（见 DEPLOY.md 的 GitHub Actions 部署一节）"
-            exit 1
-          fi
-          [[ "$DEPLOY_PORT" =~ ^[0-9]{1,5}$ ]] || { echo "::error::DEPLOY_PORT 不是合法端口"; exit 1; }
-          [[ "$APP_DEPLOY_PATH" =~ ^/[a-zA-Z0-9._/-]+$ ]] || { echo "::error::APP_DEPLOY_PATH 必须是绝对路径且只含安全字符"; exit 1; }
-
-      - name: 配置 SSH
-        env:
-          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
-          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-        run: |
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-          if [ -n "$DEPLOY_KNOWN_HOSTS" ]; then
-            printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          else
-            echo "::warning::未配置 DEPLOY_KNOWN_HOSTS，改用 ssh-keyscan 自动信任服务器指纹（建议配置该 Secret）"
-            ssh-keyscan -p "$DEPLOY_PORT" "$DEPLOY_HOST" > ~/.ssh/known_hosts
-          fi
-          chmod 600 ~/.ssh/known_hosts
-          echo "SSH=ssh -i $HOME/.ssh/deploy_key -p $DEPLOY_PORT -o BatchMode=yes" >> "$GITHUB_ENV"
+          umask 077
+          printf '%s\n' "$BACKEND_KEY" > ~/.ssh/indexpage-backend
+          printf '%s\n' "$FRONTEND_KEY" > ~/.ssh/indexpage-frontend
+          printf '%s\n' "$BACKEND_KNOWN_HOST" "$FRONTEND_KNOWN_HOST" > ~/.ssh/indexpage-known-hosts
+          cat > ~/.ssh/indexpage-config <<EOF
+          Host indexpage-backend
+            HostName $BACKEND_HOST
+            Port $BACKEND_PORT
+            IdentityFile ~/.ssh/indexpage-backend
+          Host indexpage-frontend
+            HostName $FRONTEND_HOST
+            Port $FRONTEND_PORT
+            IdentityFile ~/.ssh/indexpage-frontend
+          Host indexpage-backend indexpage-frontend
+            User root
+            UserKnownHostsFile ~/.ssh/indexpage-known-hosts
+            StrictHostKeyChecking yes
+            BatchMode yes
+            IdentitiesOnly yes
+            ConnectTimeout 15
+            ServerAliveInterval 15
+          EOF
 
-      - name: 检查服务器环境
+      - name: Build and publish backend
         run: |
-          $SSH "$DEPLOY_USER@$DEPLOY_HOST" "set -e
-            mkdir -p '$APP_DEPLOY_PATH'
-            docker compose version >/dev/null || { echo '服务器未安装 docker compose'; exit 1; }
-            test -f '$APP_DEPLOY_PATH/.env' || { echo '服务器缺少 $APP_DEPLOY_PATH/.env，请先按 DEPLOY.md 创建'; exit 1; }"
+          mvn -B -f backend/pom.xml -DskipTests package
+          mkdir -p "$RUNNER_TEMP/indexpage-backend"
+          cp backend/target/xiran-platform-backend-*.jar "$RUNNER_TEMP/indexpage-backend/backend.jar"
+          jlink --add-modules java.se,jdk.crypto.ec,jdk.unsupported,jdk.management,jdk.naming.dns \
+            --strip-debug --no-header-files --no-man-pages --compress=2 \
+            --output "$RUNNER_TEMP/indexpage-backend/runtime"
+          tar -czf "$RUNNER_TEMP/indexpage-backend.tar.gz" -C "$RUNNER_TEMP/indexpage-backend" backend.jar runtime
+          ssh -F ~/.ssh/indexpage-config indexpage-backend publish < "$RUNNER_TEMP/indexpage-backend.tar.gz"
 
-      - name: 同步源码
+      - name: Verify backend through the frontend proxy
         run: |
-          rsync -az -e "$SSH" \
-            --exclude='.git/' --exclude='.env' \
-            --exclude='indexPage/node_modules/' --exclude='indexPage/dist/' \
-            --exclude='indexPage/dist-seo-check/' --exclude='backend/target/' \
-            ./ "$DEPLOY_USER@$DEPLOY_HOST:$APP_DEPLOY_PATH/"
+          ssh -F ~/.ssh/indexpage-config indexpage-frontend prepare
+          curl -fsS --retry 5 --retry-all-errors --max-time 15 https://xiranya.cn/api/v1/home \
+            | jq -e '.code == 200 and (.data.hotTools | type == "array")'
+          curl -fsS --retry 5 --retry-all-errors --max-time 15 \
+            'https://xiranya.cn/api/v1/search?q=JWT&type=all' \
+            | jq -e '.code == 200 and (.data | type == "array")'
 
-      - name: 构建并启动
+      - name: Build and publish frontend
+        working-directory: indexPage
+        env:
+          VITE_API_BASE_URL: ""
+          VITE_USE_MOCK: "false"
+          PRERENDER_API_BASE: https://xiranya.cn
         run: |
-          $SSH "$DEPLOY_USER@$DEPLOY_HOST" "set -e
-            cd '$APP_DEPLOY_PATH'
-            docker compose up -d --build --remove-orphans
-            # 每次发布都重新生成前端静态文件与 SEO 预渲染页
-            docker compose up --no-deps --build --force-recreate frontend-builder
-            docker compose up -d --no-deps --force-recreate frontend
-            docker image prune -f >/dev/null
-            docker compose ps"
-
-      - name: 健康检查
-        run: |
-          $SSH "$DEPLOY_USER@$DEPLOY_HOST" "set -e
-            cd '$APP_DEPLOY_PATH'
-            port=\$(grep -E '^FRONTEND_PORT=' .env | cut -d= -f2); port=\${port:-8081}
-            for i in \$(seq 1 20); do
-              if curl -fsS \"http://127.0.0.1:\$port/api/v1/home\" >/dev/null; then echo '站点与 API 正常'; exit 0; fi
-              sleep 5
-            done
-            echo '健康检查失败'; docker compose logs --tail=80 backend frontend; exit 1"
+          npm ci
+          npm run build
+          tar -czf "$RUNNER_TEMP/indexpage-frontend.tar.gz" -C dist .
+          ssh -F ~/.ssh/indexpage-config indexpage-frontend publish < "$RUNNER_TEMP/indexpage-frontend.tar.gz"

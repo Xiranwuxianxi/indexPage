@@ -90,7 +90,12 @@ async function mockCall(method, ...args) {
   if (typeof fn !== 'function') {
     throw new Error(`Mock API not implemented: ${method}`)
   }
-  return fn(...args)
+  const response = await fn(...args)
+  // Mock 与真实接口使用相同的响应解包，Store 始终拿到 data。
+  if (response && typeof response === 'object' && 'code' in response) {
+    return wrapResponse({ json: async () => response })
+  }
+  return response
 }
 
 const realApi = {
@@ -160,6 +165,7 @@ const mockApiWrapper = {
   getWidgets: () => mockCall('getWidgets'),
   getWorldClock: () => mockCall('getWorldClock'),
   getWeather: (city) => mockCall('getWeather', city),
+  getMarkets: () => Promise.resolve([]),
   login: (credentials) => mockCall('login', credentials),
   register: (data) => mockCall('register', data),
   getMe: () => mockCall('getMe'),

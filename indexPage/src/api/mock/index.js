@@ -339,7 +339,7 @@ export const mockWorldClock = {
   cities: [
     { key: 'beijing', city: '北京', country: '中国', timezone: 'Asia/Shanghai', localTime: '2026-08-30 20:15:00', utcOffset: '+08:00' },
     { key: 'london', city: '伦敦', country: '英国', timezone: 'Europe/London', localTime: '2026-08-30 13:15:00', utcOffset: '+01:00' },
-    { key: 'newyork', city: '纽约', country: '美国', timezone: 'America/New_York', localTime: '2026-08-30 08:15:00', utcOffset: '-04:00' },
+    { key: 'washington', city: '华盛顿', country: '美国', timezone: 'America/New_York', localTime: '2026-08-30 08:15:00', utcOffset: '-04:00' },
   ],
 }
 
@@ -347,7 +347,7 @@ export const mockWorldClock = {
 export const mockWeather = {
   beijing: { city: 'beijing', cityName: '北京', country: '中国', temperature: 26.0, unit: '°C', weatherCode: 0, description: '晴', icon: '☀️', windSpeed: 8.0, source: 'mock', observedAt: '2026-08-30 20:00:00' },
   london: { city: 'london', cityName: '伦敦', country: '英国', temperature: 15.0, unit: '°C', weatherCode: 2, description: '局部多云', icon: '⛅', windSpeed: 12.0, source: 'mock', observedAt: '2026-08-30 20:00:00' },
-  newyork: { city: 'newyork', cityName: '纽约', country: '美国', temperature: 22.0, unit: '°C', weatherCode: 1, description: '基本晴朗', icon: '🌤️', windSpeed: 10.0, source: 'mock', observedAt: '2026-08-30 20:00:00' },
+  washington: { city: 'washington', cityName: '华盛顿', country: '美国', temperature: 22.0, unit: '°C', weatherCode: 1, description: '基本晴朗', icon: '🌤️', windSpeed: 10.0, source: 'mock', observedAt: '2026-08-30 20:00:00' },
 }
 
 /**
@@ -416,15 +416,25 @@ export const mockApi = {
 
   // 搜索
   search: (params = {}) => {
-    const q = (params.q || '').toLowerCase()
-    const results = [
+    const q = (params.q || '').trim().toLowerCase()
+    const type = params.type || 'all'
+    const records = [
       ...mockArticles.map((a) => ({ ...a, type: 'article' })),
       ...mockErrors.map((e) => ({ ...e, type: 'error' })),
       ...mockTools.map((t) => ({ ...t, type: 'tool' })),
-      ...mockProjects.map((p) => ({ ...p, type: 'project' })),
-    ].filter((item) =>
-      [item.title, item.summary, item.tags?.join(' ')].join(' ').toLowerCase().includes(q),
-    )
+      ...mockProjects.map((p) => ({ ...p, type: 'project', href: `/projects/${p.slug}` })),
+    ]
+    const results = records.filter((item) => {
+      if (!q || (type !== 'all' && item.type !== type)) return false
+      const fields = [
+        item.title ?? item.name,
+        item.slug,
+        item.summary,
+        item.original,
+        item.techStack?.join(' '),
+      ]
+      return fields.some((field) => field?.toLowerCase().includes(q))
+    })
     return Promise.resolve({
       code: 200,
       message: 'success',

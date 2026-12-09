@@ -12,6 +12,7 @@ export const useSearchStore = defineStore('search', {
     hotSearches: [],
     loading: false,
     error: null,
+    requestId: 0,
     filters: {
       type: 'all',
       category: 'all',
@@ -28,16 +29,23 @@ export const useSearchStore = defineStore('search', {
       this.filters = { ...this.filters, ...filters }
     },
     async search(params = {}) {
-      this.loading = true
+      const requestId = ++this.requestId
+      const request = { q: this.query, ...this.filters, ...params }
       this.error = null
+      this.results = []
+      this.loading = Boolean(request.q)
+      if (!request.q) return
+
       try {
-        const data = await api.search({ q: this.query, ...this.filters, ...params })
-        this.results = data.records || data.list || []
+        const data = await api.search(request)
+        if (requestId === this.requestId) {
+          const items = Array.isArray(data) ? data : (data?.records ?? data?.list ?? [])
+          this.results = items.map((item) => ({ ...item, type: item.type ?? 'article' }))
+        }
       } catch (err) {
-        this.error = err.message || '搜索失败'
-        this.results = []
+        if (requestId === this.requestId) this.error = err.message || '搜索失败'
       } finally {
-        this.loading = false
+        if (requestId === this.requestId) this.loading = false
       }
     },
     async fetchHotSearches() {

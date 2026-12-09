@@ -41,6 +41,8 @@ logging:
     com.xiran.platform: info
 
 xiran:
+  tools:
+    remote-sitemap-enabled: false
   jwt:
     secret: ${XIRAN_JWT_SECRET:}
     access-token-expiration: ${XIRAN_ACCESS_TOKEN_EXPIRATION:3600000}

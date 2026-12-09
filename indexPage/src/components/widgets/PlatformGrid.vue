@@ -22,7 +22,7 @@ defineProps({
       class="platform-card"
       :href="platform.href"
       target="_blank"
-      rel="noopener"
+      rel="noopener noreferrer"
     >
       <span class="platform-icon" aria-hidden="true">{{ platform.icon }}</span>
       <span class="platform-name">{{ platform.name }}</span>

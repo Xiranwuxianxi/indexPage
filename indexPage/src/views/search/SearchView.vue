@@ -1,6 +1,6 @@
 <script setup>
 import { storeToRefs } from 'pinia'
-import { onMounted, watch } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import SectionHeading from '../../components/SectionHeading.vue'
@@ -13,18 +13,24 @@ const route = useRoute()
 const router = useRouter()
 const searchStore = useSearchStore()
 const { query, results, hotSearches, loading, error } = storeToRefs(searchStore)
+const routeQuery = Array.isArray(route.query.q) ? route.query.q[0] : route.query.q
+const draft = ref(routeQuery?.trim() ?? '')
 
 onMounted(() => {
   searchStore.fetchHotSearches()
-  if (route.query.q) {
-    searchStore.setQuery(route.query.q)
-    searchStore.search()
-  }
+  searchStore.setQuery(draft.value)
+  searchStore.search()
 })
 
-watch(query, (value) => {
-  router.replace({ query: value ? { q: value } : {} })
-})
+function submitSearch(term = draft.value) {
+  const value = term.trim()
+  draft.value = value
+  if (value === query.value) {
+    searchStore.search()
+  } else {
+    router.push({ name: 'search', query: value ? { q: value } : {} })
+  }
+}
 
 const typeLabelMap = {
   article: '文章',
@@ -45,12 +51,13 @@ const typeLabelMap = {
         lead="搜索工具、错误解决方案、技术文章和开源项目。"
       />
 
-      <form class="search-form" role="search" @submit.prevent="searchStore.search()">
+      <form class="search-form" role="search" @submit.prevent="submitSearch()">
         <input
-          v-model="query"
+          v-model="draft"
           type="search"
           placeholder="输入错误信息、工具名或技术关键词…"
           aria-label="搜索关键词"
+          maxlength="200"
         />
         <button type="submit" class="action primary">搜索</button>
       </form>
@@ -61,7 +68,7 @@ const typeLabelMap = {
           v-for="term in hotSearches"
           :key="term"
           type="button"
-          @click="query = term; searchStore.search()"
+          @click="submitSearch(term)"
         >
           {{ term }}
         </button>
@@ -85,7 +92,7 @@ const typeLabelMap = {
       </section>
 
       <EmptyState
-        v-else-if="query && !loading"
+        v-else-if="query && !error"
         title="未找到结果"
         description="尝试更换关键词，或前往错误知识库、工具中心浏览。"
       />
@@ -102,11 +109,12 @@ const typeLabelMap = {
 
 .search-form input {
   flex: 1;
+  min-width: 0;
   min-height: 50px;
   padding: 0 18px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.62);
+  background: var(--paper);
   color: var(--ink);
   font-size: 1rem;
 }

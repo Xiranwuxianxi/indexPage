@@ -10,6 +10,7 @@ import com.xiran.platform.tool.entity.ToolCategory;
 import com.xiran.platform.tool.mapper.ToolCategoryMapper;
 import com.xiran.platform.tool.mapper.ToolMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -25,6 +26,9 @@ public class ToolService {
 
     private final ToolMapper toolMapper;
     private final ToolCategoryMapper toolCategoryMapper;
+
+    @Value("${xiran.tools.remote-sitemap-enabled:true}")
+    private boolean remoteSitemapEnabled;
 
     public Page<ToolResponse> list(int page, int size) {
         Page<Tool> entityPage = listEntities(page, size);
@@ -181,6 +185,11 @@ public class ToolService {
     private Map<String, Object> checkSitemap(Map<String, Object> payload) {
         Map<String, Object> result = new HashMap<>();
         result.put("slug", "sitemap-checker");
+        if (!remoteSitemapEnabled) {
+            result.put("success", false);
+            result.put("output", "当前部署未开放远程 Sitemap 检查。");
+            return result;
+        }
         String url = payload == null ? null : String.valueOf(payload.getOrDefault("url", "")).trim();
         if (url.isEmpty()) {
             result.put("success", false);

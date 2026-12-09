@@ -8,7 +8,7 @@ const props = defineProps({
   },
   weather: {
     type: Object,
-    default: () => {},
+    default: () => ({}),
   },
   loading: {
     type: Boolean,
@@ -21,13 +21,13 @@ const now = ref(Date.now())
 let timer = null
 
 onMounted(() => {
-  timer = setInterval(() => {
+  timer = window.setInterval(() => {
     now.value = Date.now()
   }, 1000)
 })
 
 onUnmounted(() => {
-  if (timer) clearInterval(timer)
+  window.clearInterval(timer)
 })
 
 const timeFormatterCache = new Map()

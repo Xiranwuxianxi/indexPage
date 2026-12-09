@@ -18,11 +18,14 @@ function fmt(n) {
 
 <template>
   <div class="market-wrap">
-    <p class="market-live">
-      <span class="live-dot" aria-hidden="true" />实时行情 · 每 3 秒自动刷新
+    <p v-if="markets.length" class="market-live">
+      <span class="live-dot" aria-hidden="true" />市场指数 · 展开且页面可见时每 30 秒刷新
     </p>
     <div class="market-strip" aria-label="市场指数">
-      <div v-if="loading || !markets.length" class="market-skeleton" />
+      <div v-if="loading" class="market-skeleton" />
+      <p v-else-if="!markets.length" class="market-unavailable" role="status">
+        行情暂时无法加载，请稍后再试。
+      </p>
       <template v-else>
         <div v-for="m in markets" :key="m.code" class="market-item">
           <div class="market-head">
@@ -31,8 +34,8 @@ function fmt(n) {
           </div>
           <span class="market-price">{{ m.price ? fmt(m.price) : '—' }}</span>
           <span class="market-change" :class="m.change > 0 ? 'up' : m.change < 0 ? 'down' : ''">
-            {{ m.change > 0 ? '+' : '' }}{{ fmt(m.change) }}
-            （{{ m.changePct > 0 ? '+' : '' }}{{ m.changePct }}%）
+            {{ m.change > 0 ? '+' : '' }}{{ fmt(m.change) }} （{{ m.changePct > 0 ? '+' : ''
+            }}{{ m.changePct }}%）
           </span>
         </div>
       </template>

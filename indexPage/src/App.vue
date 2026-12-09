@@ -1,6 +1,6 @@
 <script setup>
 import { storeToRefs } from 'pinia'
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 
 import { siteNavigationLinks } from './config/seo'
@@ -11,11 +11,30 @@ const route = useRoute()
 const userStore = useUserStore()
 const { user, isLoggedIn } = storeToRefs(userStore)
 const { isDark, toggleTheme } = useTheme()
+const menuOpen = ref(false)
+const menuButton = ref(null)
+
+watch(
+  () => route.fullPath,
+  () => {
+    menuOpen.value = false
+  },
+)
+
+function closeMenu() {
+  menuOpen.value = false
+  menuButton.value?.focus()
+}
+
+function isNavCurrent(item) {
+  return item.href === '/'
+    ? route.path === '/'
+    : route.path === item.href || route.path.startsWith(`${item.href}/`)
+}
 
 // 顶部导航：隐藏「文章」「错误」入口（文章统一由简单博客引导），保留简单博客外链
 const navItems = siteNavigationLinks.filter(
-  (link) =>
-    (link.type === 'router' && !['articles', 'errors'].includes(link.id)) || link.showInNav,
+  (link) => (link.type === 'router' && !['articles', 'errors'].includes(link.id)) || link.showInNav,
 )
 const footerSiteLinks = siteNavigationLinks
 
@@ -27,6 +46,7 @@ const shellClass = computed(() => ({
 
 <template>
   <div class="site-shell" :class="shellClass">
+    <a class="skip-link" href="#page-content">跳到主要内容</a>
     <header class="topbar" aria-label="站点导航">
       <RouterLink class="brand" to="/" aria-label="回到首页">
         <span class="brand-mark">希</span>
@@ -36,20 +56,27 @@ const shellClass = computed(() => ({
         </span>
       </RouterLink>
 
-      <nav class="nav-links" aria-label="主导航">
+      <nav
+        id="primary-navigation"
+        class="nav-links"
+        :class="{ 'is-open': menuOpen }"
+        aria-label="主导航"
+        @keydown.esc="closeMenu"
+      >
         <template v-for="item in navItems" :key="item.id">
           <a
             v-if="item.type === 'external'"
             :href="item.href"
             target="_blank"
             rel="noopener noreferrer"
+            @click="menuOpen = false"
           >
             {{ item.navLabel }}
           </a>
           <RouterLink
             v-else
             :to="item.href"
-            :aria-current="route.name === item.id ? 'page' : undefined"
+            :aria-current="isNavCurrent(item) ? 'page' : undefined"
           >
             {{ item.navLabel }}
           </RouterLink>
@@ -65,7 +92,17 @@ const shellClass = computed(() => ({
           aria-label="RSS 订阅"
           title="RSS 订阅"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
             <path d="M4 11a9 9 0 0 1 9 9" />
             <path d="M4 4a16 16 0 0 1 16 16" />
             <circle cx="5" cy="19" r="1" fill="currentColor" stroke="none" />
@@ -73,7 +110,17 @@ const shellClass = computed(() => ({
         </a>
 
         <RouterLink class="search-trigger" to="/search" aria-label="搜索">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </svg>
@@ -85,11 +132,35 @@ const shellClass = computed(() => ({
           :aria-label="isDark ? '切换到浅色模式' : '切换到深色模式'"
           @click="toggleTheme"
         >
-          <svg v-if="isDark" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg
+            v-if="isDark"
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
             <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            <path
+              d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+            />
           </svg>
-          <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg
+            v-else
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
             <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
           </svg>
         </button>
@@ -100,14 +171,40 @@ const shellClass = computed(() => ({
           </RouterLink>
         </template>
         <RouterLink v-else class="login-link" to="/login">登录</RouterLink>
+        <button
+          ref="menuButton"
+          class="menu-toggle"
+          type="button"
+          aria-controls="primary-navigation"
+          :aria-expanded="menuOpen"
+          :aria-label="menuOpen ? '收起导航' : '展开导航'"
+          @click="menuOpen = !menuOpen"
+          @keydown.esc="closeMenu"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path v-if="menuOpen" d="m6 6 12 12M6 18 18 6" />
+            <path v-else d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
       </div>
     </header>
 
-    <RouterView v-slot="{ Component, route: currentRoute }">
-      <Transition name="page" mode="out-in">
-        <component :is="Component" :key="currentRoute.fullPath" />
-      </Transition>
-    </RouterView>
+    <div id="page-content" tabindex="-1">
+      <RouterView v-slot="{ Component, route: currentRoute }">
+        <Transition name="page" mode="out-in">
+          <component :is="Component" :key="currentRoute.fullPath" />
+        </Transition>
+      </RouterView>
+    </div>
 
     <footer class="site-footer">
       <div class="footer-copy">

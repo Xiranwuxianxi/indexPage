@@ -37,6 +37,7 @@ defineProps({
       </component>
       <p v-if="lead" class="page-lead">{{ lead }}</p>
     </div>
+    <slot />
   </div>
 </template>
 
@@ -55,12 +56,19 @@ defineProps({
   animation-delay: 0.2s;
 }
 
-.section-heading h2,
+.section-heading h2 {
+  color: var(--ink);
+  font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+}
+
 .page-heading h1 {
   color: var(--ink);
-  font-size: clamp(2.1rem, 6vw, 4.4rem);
-  font-weight: 950;
-  line-height: 1;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.25;
 }
 
 .page-lead {
@@ -69,6 +77,11 @@ defineProps({
   font-size: 1.02rem;
   color: var(--muted);
   line-height: 1.85;
+}
+
+.section-heading .page-lead {
+  margin-top: 10px;
+  font-size: 0.92rem;
 }
 
 @media (max-width: 640px) {

@@ -2,34 +2,33 @@
 import { computed, ref } from 'vue'
 
 const input = ref('')
-const error = ref('')
 
 function decodePart(part) {
   const base64 = part.replace(/-/g, '+').replace(/_/g, '/')
   const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4)
-  const bin = atob(padded)
+  const bin = window.atob(padded)
   const bytes = new Uint8Array([...bin].map((c) => c.charCodeAt(0)))
-  return JSON.parse(new TextDecoder().decode(bytes))
+  return JSON.parse(new window.TextDecoder().decode(bytes))
 }
 
-const decoded = computed(() => {
-  error.value = ''
+const parsed = computed(() => {
   const token = input.value.trim()
-  if (!token) return null
+  if (!token) return {}
   const parts = token.split('.')
   if (parts.length !== 3) {
-    error.value = 'JWT 应由三段组成（Header.Payload.Signature）'
-    return null
+    return { error: 'JWT 应由三段组成（Header.Payload.Signature）' }
   }
   try {
     const header = decodePart(parts[0])
     const payload = decodePart(parts[1])
-    return { header, payload, signature: parts[2] }
+    return { decoded: { header, payload } }
   } catch {
-    error.value = '解码失败，请检查 Token 是否完整'
-    return null
+    return { error: '解码失败，请检查 Token 是否完整' }
   }
 })
+
+const decoded = computed(() => parsed.value.decoded)
+const error = computed(() => parsed.value.error)
 
 function fmtTime(ts) {
   if (!ts) return ''

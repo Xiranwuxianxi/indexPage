@@ -10,6 +10,13 @@ trap 'rm -rf -- "$staging"' EXIT
 exec 9>"$app/.deploy.lock"
 flock 9
 
+run_openresty() {
+  local pid
+  pid=$(docker inspect --format '{{.State.Pid}}' "$openresty")
+  [[ "$pid" =~ ^[0-9]+$ && "$pid" -gt 1 ]] || return 1
+  nsenter --target "$pid" --mount --pid --root -- /usr/local/openresty/bin/openresty "$@"
+}
+
 if [[ ${SSH_ORIGINAL_COMMAND:-} == prepare ]]; then
   curl -fsS --max-time 10 http://127.0.0.1:18092/api/v1/home >/dev/null
   if ! grep -Fq 'location ^~ /api/v1/ {' "$config"; then
@@ -31,7 +38,7 @@ if [[ ${SSH_ORIGINAL_COMMAND:-} == prepare ]]; then
     cp -p "$config" "$staging/site.conf"
     cat "$staging/updated.conf" > "$staging/site.conf"
     mv -fT "$staging/site.conf" "$config"
-    if ! docker exec "$openresty" openresty -t || ! docker exec "$openresty" openresty -s reload; then
+    if ! run_openresty -t || ! run_openresty -s reload; then
       mv -fT "$staging/original.conf" "$config"
       exit 1
     fi

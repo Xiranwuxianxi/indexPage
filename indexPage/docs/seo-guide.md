@@ -128,12 +128,11 @@ AI 爬虫（GPTBot、ClaudeBot、PerplexityBot 等）大多不执行 JavaScript�
 
 文件：`public/robots.txt`
 
-它告诉搜索引擎哪些页面可以抓取，并声明 sitemap 地址。除默认规则外：
+它声明 sitemap 地址，并通过 `User-agent: *` 为各类爬虫提供统一的抓取规则。
 
 - 屏蔽了 `/admin/`、`/user/`、`/login`、`/register`、`/search` 等私密或无索引价值路径。
-- 显式放行主流 AI 爬虫（GPTBot、OAI-SearchBot、ChatGPT-User、ClaudeBot、Claude-User、
-  Claude-SearchBot、PerplexityBot、Perplexity-User、Google-Extended、Applebot-Extended、
-  Meta-ExternalAgent、Bytespider、Amazonbot、cohere-ai、Baiduspider），用于 GEO（生成式引擎优化）。
+- 公开页面对搜索、AI 检索和 AI 训练爬虫开放。GPTBot、OAI-SearchBot、ClaudeBot、
+  Claude-SearchBot、PerplexityBot 等均使用此规则。
 
 ### 6. sitemap.xml
 
@@ -179,7 +178,7 @@ SPA 的基础 SEO 适合个人主页、项目索引和轻量展示站。如果�
 
 - `npm run build` 能正常通过（注意：构建时后端需在运行中，否则动态页自动降级）。
 - `dist/index.html` 里有正确的 title 和 description。
-- `dist/robots.txt` 存在，且包含 AI 爬虫放行规则。
+- `dist/robots.txt` 存在，且通用规则允许爬虫抓取公开页面。
 - `dist/sitemap.xml` 存在，且包含动态详情页 URL。
 - `dist/llms.txt` 与 `dist/llms-full.txt` 存在。
 - `dist/articles/<slug>/index.html` 等预渲染页包含完整正文（可用 `curl` 直接查看源码验证）。

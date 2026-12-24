@@ -13,6 +13,10 @@ on:
         description: "构建通过后部署到服务器"
         type: boolean
         default: true
+      deploy_backend:
+        description: "同时发布后端，纯前端变更可关闭"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -139,6 +143,7 @@ jobs:
           EOF
 
       - name: Build and publish backend
+        if: github.event_name != 'workflow_dispatch' || inputs.deploy_backend
         run: |
           mvn -B -f backend/pom.xml -DskipTests package
           mkdir -p "$RUNNER_TEMP/indexpage-backend"

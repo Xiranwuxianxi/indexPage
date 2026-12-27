@@ -1,5 +1,6 @@
 ﻿import { defineStore } from 'pinia'
 import api from '../api/client.js'
+import { isRetiredBlog } from '../config/content.js'
 
 /**
  * 搜索 Store
@@ -40,7 +41,9 @@ export const useSearchStore = defineStore('search', {
         const data = await api.search(request)
         if (requestId === this.requestId) {
           const items = Array.isArray(data) ? data : (data?.records ?? data?.list ?? [])
-          this.results = items.map((item) => ({ ...item, type: item.type ?? 'article' }))
+          this.results = items.filter(
+            (item) => ['tool', 'project'].includes(item.type) && !isRetiredBlog(item),
+          )
         }
       } catch (err) {
         if (requestId === this.requestId) this.error = err.message || '搜索失败'

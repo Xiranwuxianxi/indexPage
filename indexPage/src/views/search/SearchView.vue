@@ -33,8 +33,6 @@ function submitSearch(term = draft.value) {
 }
 
 const typeLabelMap = {
-  article: '文章',
-  error: '错误',
   tool: '工具',
   project: '项目',
 }
@@ -48,14 +46,14 @@ const typeLabelMap = {
         eyebrow="SEARCH"
         title="全站搜索"
         title-id="search-title"
-        lead="搜索工具、错误解决方案、技术文章和开源项目。"
+        lead="搜索实用工具与个人项目。"
       />
 
       <form class="search-form" role="search" @submit.prevent="submitSearch()">
         <input
           v-model="draft"
           type="search"
-          placeholder="输入错误信息、工具名或技术关键词…"
+          placeholder="输入工具名、项目名或关键词…"
           aria-label="搜索关键词"
           maxlength="200"
         />
@@ -64,12 +62,7 @@ const typeLabelMap = {
 
       <div v-if="hotSearches.length" class="hot-searches">
         <strong>热门搜索</strong>
-        <button
-          v-for="term in hotSearches"
-          :key="term"
-          type="button"
-          @click="submitSearch(term)"
-        >
+        <button v-for="term in hotSearches" :key="term" type="button" @click="submitSearch(term)">
           {{ term }}
         </button>
       </div>
@@ -94,7 +87,7 @@ const typeLabelMap = {
       <EmptyState
         v-else-if="query && !error"
         title="未找到结果"
-        description="尝试更换关键词，或前往错误知识库、工具中心浏览。"
+        description="尝试更换关键词，或前往工具与项目页面浏览。"
       />
     </section>
   </main>

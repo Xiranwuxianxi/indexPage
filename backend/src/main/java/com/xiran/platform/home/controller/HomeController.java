@@ -1,11 +1,7 @@
 package com.xiran.platform.home.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.xiran.platform.article.mapper.ArticleMapper;
-import com.xiran.platform.article.service.ArticleService;
 import com.xiran.platform.common.response.ApiResponse;
-import com.xiran.platform.nginx.mapper.ErrorSolutionMapper;
-import com.xiran.platform.nginx.service.ErrorSolutionService;
 import com.xiran.platform.project.mapper.ProjectMapper;
 import com.xiran.platform.project.service.ProjectService;
 import com.xiran.platform.tool.entity.Tool;
@@ -29,12 +25,8 @@ import java.util.Map;
 public class HomeController {
 
     private final ToolService toolService;
-    private final ArticleService articleService;
     private final ProjectService projectService;
-    private final ErrorSolutionService errorSolutionService;
     private final ToolMapper toolMapper;
-    private final ArticleMapper articleMapper;
-    private final ErrorSolutionMapper errorSolutionMapper;
     private final ProjectMapper projectMapper;
 
     @GetMapping
@@ -45,23 +37,19 @@ public class HomeController {
         Map<String, Object> hero = new HashMap<>();
         hero.put("eyebrow", "XIRAN DEVELOPER PLATFORM");
         hero.put("title", "希燃呀");
-        hero.put("subtitle", "面向开发者的在线工具、报错解决方案与工程实验平台");
-        hero.put("description", "当你遇到 Nginx、Spring Boot、Vue、Docker 或 AI 工程化问题时，在这里搜索错误、使用工具、阅读解决方案，并把配置保存下来。");
+        hero.put("subtitle", "工具、项目与日常记录的个人数字空间");
+        hero.put("description", "收集实用工具，展示个人项目，也记录一些生活与想法。");
         hero.put("primaryAction", Map.of("text", "使用在线工具", "href", "/tools"));
-        hero.put("secondaryAction", Map.of("text", "搜索错误", "href", "/errors"));
+        hero.put("secondaryAction", Map.of("text", "简单博客", "href", "https://xiranya.cn/myblogs/"));
         hero.put("tertiaryAction", Map.of("text", "浏览项目", "href", "/projects"));
         data.put("hero", hero);
 
         data.put("hotTools", toolService.listHot(6));
-        data.put("commonErrors", errorSolutionService.list(1, 3).getRecords());
         data.put("featuredProjects", projectService.listFeatured(3));
-        data.put("latestArticles", articleService.listLatest(3));
 
         // 站点使用数据（首页统计条）
         Map<String, Object> stats = new HashMap<>();
         stats.put("toolCount", countPublished(toolMapper));
-        stats.put("articleCount", countPublished(articleMapper));
-        stats.put("errorCount", countPublished(errorSolutionMapper));
         stats.put("projectCount", countPublished(projectMapper));
         stats.put("totalUsage", totalUsage());
         data.put("stats", stats);

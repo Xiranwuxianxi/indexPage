@@ -1,3 +1,4 @@
+import { isRetiredBlog } from '../src/config/content.js'
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { Readable } from 'node:stream'
@@ -34,8 +35,8 @@ Object.values(routeSeoMap)
 /* ---------- 动态内容 URL（构建期从后端拉取，API 不可达时降级为仅静态） ---------- */
 
 const [articles, errors, tools, projects] = await Promise.all([
-  fetchAllRecords('/api/v1/articles'),
-  fetchAllRecords('/api/v1/errors'),
+  Promise.resolve([]),
+  Promise.resolve([]),
   fetchAllRecords('/api/v1/tools'),
   fetchAllRecords('/api/v1/projects'),
 ])
@@ -66,7 +67,7 @@ const dynamicEntries = [
       priority: 0.8,
     })),
   ...projects
-    .filter((p) => p?.slug)
+    .filter((p) => p?.slug && !isRetiredBlog(p))
     .map((p) => ({
       url: `${siteBaseUrl}/projects/${p.slug}/`,
       lastmod: dateOnly(p.updatedAt),

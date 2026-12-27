@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import api from '../api/client.js'
+import { isRetiredBlog } from '../config/content.js'
 
 /**
  * 首页聚合数据 Store
@@ -11,10 +12,10 @@ import api from '../api/client.js'
 const defaultHero = {
   eyebrow: 'XIRAN DEVELOPER PLATFORM',
   title: '希燃呀',
-  subtitle: '面向开发者的在线工具、报错解决方案与工程实验平台',
-  description: '当你遇到 Nginx、Spring Boot、Vue、Docker 或 AI 工程化问题时，在这里搜索错误、使用工具、阅读解决方案，并把配置保存下来。',
+  subtitle: '工具、项目与日常记录的个人数字空间',
+  description: '收集实用工具，展示个人项目，也记录一些生活与想法。',
   primaryAction: { text: '使用在线工具', href: '/tools' },
-  secondaryAction: { text: '搜索错误', href: '/errors' },
+  secondaryAction: { text: '简单博客', href: 'https://xiranya.cn/myblogs/' },
   tertiaryAction: { text: '浏览项目', href: '/projects' },
 }
 
@@ -22,9 +23,7 @@ export const useHomeStore = defineStore('home', {
   state: () => ({
     hero: { ...defaultHero },
     hotTools: [],
-    commonErrors: [],
     featuredProjects: [],
-    latestArticles: [],
     focusAreas: [],
     stats: null,
     loading: false,
@@ -38,9 +37,9 @@ export const useHomeStore = defineStore('home', {
         const data = await api.getHome()
         this.hero = data.hero || defaultHero
         this.hotTools = data.hotTools || []
-        this.commonErrors = data.commonErrors || []
-        this.featuredProjects = data.featuredProjects || []
-        this.latestArticles = data.latestArticles || []
+        this.featuredProjects = (data.featuredProjects || []).filter(
+          (project) => !isRetiredBlog(project),
+        )
         this.focusAreas = data.focusAreas || []
         this.stats = data.stats || null
       } catch (err) {

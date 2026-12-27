@@ -27,7 +27,8 @@ export const mockTools = [
     slug: 'nginx-checker',
     name: 'Nginx 配置检查器',
     category: '部署',
-    summary: '粘贴 Nginx 配置，自动识别 proxy_pass 斜杠、location 优先级、WebSocket 头缺失等常见问题。',
+    summary:
+      '粘贴 Nginx 配置，自动识别 proxy_pass 斜杠、location 优先级、WebSocket 头缺失等常见问题。',
     usageCount: 856,
     updatedAt: '2026-06-21T14:30:00Z',
     href: '/tools/nginx-checker',
@@ -203,18 +204,18 @@ export const mockProjects = [
   {
     id: 'blog',
     slug: 'xiran-blog',
-    name: '博客小栈',
-    href: 'https://halo.xiranya.cn/',
-    demoUrl: 'https://halo.xiranya.cn/',
+    name: '简单博客',
+    href: 'https://xiranya.cn/myblogs/',
+    demoUrl: 'https://xiranya.cn/myblogs/',
     repoUrl: null,
     type: '文章',
     status: 'active',
     statusText: '持续更新',
     icon: '📚',
-    tags: ['Halo', 'Java', 'Vue'],
-    summary: '基于 Halo 构建的个人技术博客，记录编译器、前后端工程、系统优化和持续学习的过程。',
+    tags: ['Writing', 'Personal'],
+    summary: '随手记录想法、生活片段与日常见闻。',
     cover: '/avatar.png',
-    techStack: ['Spring Boot', 'Halo', 'Vue 3'],
+    techStack: [],
     updatedAt: '2026-06-19T11:00:00Z',
   },
 ]
@@ -256,17 +257,14 @@ export const mockHomeData = {
   hero: {
     eyebrow: 'XIRAN DEVELOPER PLATFORM',
     title: '希燃呀',
-    subtitle: '面向开发者的在线工具、报错解决方案与工程实验平台',
-    description:
-      '当你遇到 Nginx、Spring Boot、Vue、Docker 或 AI 工程化问题时，在这里搜索错误、使用工具、阅读解决方案，并把配置保存下来。',
+    subtitle: '工具、项目与日常记录的个人数字空间',
+    description: '收集实用工具，展示个人项目，也记录一些生活与想法。',
     primaryAction: { text: '使用在线工具', href: '/tools' },
-    secondaryAction: { text: '搜索错误', href: '/errors' },
+    secondaryAction: { text: '简单博客', href: 'https://xiranya.cn/myblogs/' },
     tertiaryAction: { text: '浏览项目', href: '/projects' },
   },
   hotTools: mockTools.slice(0, 6),
-  commonErrors: mockErrors.slice(0, 3),
   featuredProjects: mockProjects.slice(0, 3),
-  latestArticles: mockArticles.slice(0, 3),
   focusAreas: [
     {
       title: '部署与服务器',
@@ -307,14 +305,6 @@ export const mockPlatforms = [
     icon: '⚡',
   },
   {
-    key: 'halo',
-    name: 'Halo 博客',
-    subtitle: '技术博客',
-    description: '基于 Halo 构建的个人技术博客，记录编译器、前后端工程、系统优化和持续学习的过程。',
-    href: 'https://halo.xiranya.cn/',
-    icon: '📚',
-  },
-  {
     key: 'myblogs',
     name: '简单博客',
     subtitle: '随笔小站',
@@ -337,17 +327,74 @@ export const mockUtilities = [
 export const mockWorldClock = {
   updatedAt: Date.now(),
   cities: [
-    { key: 'beijing', city: '北京', country: '中国', timezone: 'Asia/Shanghai', localTime: '2026-08-30 20:15:00', utcOffset: '+08:00' },
-    { key: 'london', city: '伦敦', country: '英国', timezone: 'Europe/London', localTime: '2026-08-30 13:15:00', utcOffset: '+01:00' },
-    { key: 'washington', city: '华盛顿', country: '美国', timezone: 'America/New_York', localTime: '2026-08-30 08:15:00', utcOffset: '-04:00' },
+    {
+      key: 'beijing',
+      city: '北京',
+      country: '中国',
+      timezone: 'Asia/Shanghai',
+      localTime: '2026-08-30 20:15:00',
+      utcOffset: '+08:00',
+    },
+    {
+      key: 'london',
+      city: '伦敦',
+      country: '英国',
+      timezone: 'Europe/London',
+      localTime: '2026-08-30 13:15:00',
+      utcOffset: '+01:00',
+    },
+    {
+      key: 'washington',
+      city: '华盛顿',
+      country: '美国',
+      timezone: 'America/New_York',
+      localTime: '2026-08-30 08:15:00',
+      utcOffset: '-04:00',
+    },
   ],
 }
 
 // 天气 -> 对应后端接口：GET /api/v1/widgets/weather?city=
 export const mockWeather = {
-  beijing: { city: 'beijing', cityName: '北京', country: '中国', temperature: 26.0, unit: '°C', weatherCode: 0, description: '晴', icon: '☀️', windSpeed: 8.0, source: 'mock', observedAt: '2026-08-30 20:00:00' },
-  london: { city: 'london', cityName: '伦敦', country: '英国', temperature: 15.0, unit: '°C', weatherCode: 2, description: '局部多云', icon: '⛅', windSpeed: 12.0, source: 'mock', observedAt: '2026-08-30 20:00:00' },
-  washington: { city: 'washington', cityName: '华盛顿', country: '美国', temperature: 22.0, unit: '°C', weatherCode: 1, description: '基本晴朗', icon: '🌤️', windSpeed: 10.0, source: 'mock', observedAt: '2026-08-30 20:00:00' },
+  beijing: {
+    city: 'beijing',
+    cityName: '北京',
+    country: '中国',
+    temperature: 26.0,
+    unit: '°C',
+    weatherCode: 0,
+    description: '晴',
+    icon: '☀️',
+    windSpeed: 8.0,
+    source: 'mock',
+    observedAt: '2026-08-30 20:00:00',
+  },
+  london: {
+    city: 'london',
+    cityName: '伦敦',
+    country: '英国',
+    temperature: 15.0,
+    unit: '°C',
+    weatherCode: 2,
+    description: '局部多云',
+    icon: '⛅',
+    windSpeed: 12.0,
+    source: 'mock',
+    observedAt: '2026-08-30 20:00:00',
+  },
+  washington: {
+    city: 'washington',
+    cityName: '华盛顿',
+    country: '美国',
+    temperature: 22.0,
+    unit: '°C',
+    weatherCode: 1,
+    description: '基本晴朗',
+    icon: '🌤️',
+    windSpeed: 10.0,
+    source: 'mock',
+    observedAt: '2026-08-30 20:00:00',
+  },
 }
 
 /**
@@ -441,8 +488,7 @@ export const mockApi = {
       data: buildPageResponse(results, params.page, params.size),
     })
   },
-  getHotSearches: () =>
-    Promise.resolve({ code: 200, message: 'success', data: mockHotSearches }),
+  getHotSearches: () => Promise.resolve({ code: 200, message: 'success', data: mockHotSearches }),
 
   // 首页小组件
   getWidgets: () =>
@@ -451,8 +497,7 @@ export const mockApi = {
       message: 'success',
       data: { platforms: mockPlatforms, utilities: mockUtilities },
     }),
-  getWorldClock: () =>
-    Promise.resolve({ code: 200, message: 'success', data: mockWorldClock }),
+  getWorldClock: () => Promise.resolve({ code: 200, message: 'success', data: mockWorldClock }),
   getWeather: (city) =>
     Promise.resolve({
       code: 200,

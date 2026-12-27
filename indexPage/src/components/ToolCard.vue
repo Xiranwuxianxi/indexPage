@@ -1,4 +1,6 @@
 <script setup>
+import InterfaceIcon from './InterfaceIcon.vue'
+
 defineProps({
   tool: {
     type: Object,
@@ -9,7 +11,10 @@ defineProps({
 
 <template>
   <RouterLink class="tool-card" :to="tool.href">
-    <span class="tool-icon" aria-hidden="true">{{ tool.icon }}</span>
+    <div class="tool-card-top">
+      <span class="tool-icon"><InterfaceIcon :name="tool.slug" /></span>
+      <span class="tool-card-arrow" aria-hidden="true">↗</span>
+    </div>
     <span class="tool-category">{{ tool.category }}</span>
     <h3>{{ tool.name }}</h3>
     <p>{{ tool.summary }}</p>
@@ -71,10 +76,10 @@ defineProps({
 }
 
 .tool-card h3 {
-  margin-top: 18px;
-  font-size: clamp(1.18rem, 2vw, 1.5rem);
-  font-weight: 950;
-  line-height: 1.2;
+  margin-top: 12px;
+  font-size: 1.08rem;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 .tool-card p {

@@ -32,13 +32,12 @@ function isNavCurrent(item) {
     : route.path === item.href || route.path.startsWith(`${item.href}/`)
 }
 
-// 顶部导航：隐藏「文章」「错误」入口（文章统一由简单博客引导），保留简单博客外链
-const navItems = siteNavigationLinks.filter(
-  (link) => (link.type === 'router' && !['articles', 'errors'].includes(link.id)) || link.showInNav,
-)
+// 导航只展示当前保留的站内入口与简单博客。
+const navItems = siteNavigationLinks.filter((link) => link.type === 'router' || link.showInNav)
 const footerSiteLinks = siteNavigationLinks
 
 const shellClass = computed(() => ({
+  'is-home-page': route.name === 'home',
   'is-error-page': route.name === 'not-found',
   'is-admin-page': route.path.startsWith('/admin'),
 }))
@@ -52,7 +51,7 @@ const shellClass = computed(() => ({
         <span class="brand-mark">希</span>
         <span class="brand-copy">
           <strong>希燃呀</strong>
-          <small>Developer Platform</small>
+          <small>XIRAN · DIGITAL LAB</small>
         </span>
       </RouterLink>
 
@@ -84,31 +83,6 @@ const shellClass = computed(() => ({
       </nav>
 
       <div class="topbar-actions">
-        <a
-          class="rss-trigger"
-          href="https://halo.xiranya.cn/rss.xml"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="RSS 订阅"
-          title="RSS 订阅"
-        >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M4 11a9 9 0 0 1 9 9" />
-            <path d="M4 4a16 16 0 0 1 16 16" />
-            <circle cx="5" cy="19" r="1" fill="currentColor" stroke="none" />
-          </svg>
-        </a>
-
         <RouterLink class="search-trigger" to="/search" aria-label="搜索">
           <svg
             width="17"
@@ -200,16 +174,14 @@ const shellClass = computed(() => ({
 
     <div id="page-content" tabindex="-1">
       <RouterView v-slot="{ Component, route: currentRoute }">
-        <Transition name="page" mode="out-in">
-          <component :is="Component" :key="currentRoute.fullPath" />
-        </Transition>
+        <component :is="Component" :key="currentRoute.fullPath" />
       </RouterView>
     </div>
 
     <footer class="site-footer">
       <div class="footer-copy">
         <strong>希燃呀开发者平台</strong>
-        <span>在线工具、报错解决方案、技术文章与工程实验。</span>
+        <span>实用工具、个人项目与日常记录。</span>
       </div>
 
       <nav class="footer-nav" aria-label="站点入口">
@@ -228,9 +200,6 @@ const shellClass = computed(() => ({
           GitHub
         </a>
         <a href="mailto:hello@xiranya.cn" rel="noopener noreferrer">邮箱</a>
-        <a href="https://halo.xiranya.cn/rss.xml" target="_blank" rel="noopener noreferrer">
-          RSS
-        </a>
       </div>
     </footer>
   </div>

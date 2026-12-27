@@ -10,18 +10,16 @@ import SectionHeading from '../components/SectionHeading.vue'
         eyebrow="ABOUT THE PLATFORM"
         title="关于这个平台"
         title-id="about-title"
-        lead="希燃呀开发者平台不是传统意义上的作品集，而是一个持续扩展的数字工作台：工具、报错解决方案、技术文章和工程实验都在这里汇合。"
+        lead="这里是希燃呀的个人数字空间，放一些实用工具、正在尝试的项目和简单的日常记录。"
       />
 
       <div class="about-layout">
         <article class="about-panel reveal reveal-2">
-          <h2>探索底层逻辑，用代码重构世界。</h2>
+          <h2>保持好奇，慢慢做些东西。</h2>
           <p>
-            这里面向开发者提供可运行的在线工具、可搜索的报错知识库、可复用的部署方案，以及围绕 AI、全栈和系统优化的实验项目。
+            把日常用到的工具整理在一起，把做过的项目留在这里。想法不必一次成形，做一点，再改一点。
           </p>
-          <p>
-            当你在 Nginx 配置、Spring Boot 部署、Vue 路由、Docker 构建或 AI 工作流中遇到问题时，可以先搜索错误、再使用对应工具验证、最后保存配置或收藏文章。
-          </p>
+          <p>简单博客用来记录生活片段、随手的想法和正在发生的事。愿意的话，也可以去看看。</p>
           <div class="panel-actions">
             <a
               class="action primary"
@@ -33,31 +31,30 @@ import SectionHeading from '../components/SectionHeading.vue'
             </a>
             <a
               class="action secondary"
-              href="https://halo.xiranya.cn/"
+              href="https://xiranya.cn/myblogs/"
               target="_blank"
               rel="noreferrer"
             >
-              阅读博客
+              简单博客
             </a>
           </div>
         </article>
 
         <div class="timeline" aria-label="平台建设节奏">
           <div class="timeline-item reveal reveal-2">
-            <strong>Search</strong>
-            <span>直接搜索完整错误信息，快速定位解决方案。</span>
+            <strong>Explore</strong>
+            <span>从一个小问题出发，试着做些可以用起来的东西。</span>
           </div>
           <div class="timeline-item reveal reveal-3">
             <strong>Tool</strong>
             <span>使用在线工具生成配置、检查风险、验证片段。</span>
           </div>
           <div class="timeline-item reveal reveal-4">
-            <strong>Save</strong>
-            <span>登录后保存配置、收藏文章、管理个人工作台。</span>
+            <strong>Life</strong>
+            <span>去简单博客，看看最近的生活和想法。</span>
           </div>
         </div>
       </div>
-
     </section>
   </main>
 </template>

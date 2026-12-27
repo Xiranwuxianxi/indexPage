@@ -66,8 +66,7 @@ const siteNavHtml = `
       <nav aria-label="站点导航">
         <a href="${siteBaseUrl}/">首页</a> ·
         <a href="${siteBaseUrl}/tools/">在线工具</a> ·
-        <a href="${siteBaseUrl}/errors/">错误知识库</a> ·
-        <a href="${siteBaseUrl}/articles/">技术文章</a> ·
+        <a href="${siteBaseUrl}/myblogs/">简单博客</a> ·
         <a href="${siteBaseUrl}/projects/">项目索引</a> ·
         <a href="${siteBaseUrl}/about/">关于</a>
       </nav>`

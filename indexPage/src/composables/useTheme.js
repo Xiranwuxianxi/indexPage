@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 
 const STORAGE_KEY = 'xiran-theme'
 
@@ -10,13 +10,13 @@ const applyTheme = (isDark) => {
     html.classList.add('dark')
     html.style.colorScheme = 'dark'
     if (themeMeta) {
-      themeMeta.setAttribute('content', '#18211e')
+      themeMeta.setAttribute('content', '#101b2c')
     }
   } else {
     html.classList.remove('dark')
     html.style.colorScheme = 'light'
     if (themeMeta) {
-      themeMeta.setAttribute('content', '#f8f9f6')
+      themeMeta.setAttribute('content', '#f5f8fc')
     }
   }
 }
@@ -32,7 +32,7 @@ const getInitialTheme = () => {
     return stored === 'dark'
   }
 
-  return window.matchMedia('(prefers-color-scheme: dark)').matches
+  return false
 }
 
 export const useTheme = () => {
@@ -46,20 +46,6 @@ export const useTheme = () => {
 
   onMounted(() => {
     applyTheme(isDark.value)
-
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-    const handleChange = (event) => {
-      if (!localStorage.getItem(STORAGE_KEY)) {
-        isDark.value = event.matches
-        applyTheme(isDark.value)
-      }
-    }
-
-    mediaQuery.addEventListener('change', handleChange)
-
-    onBeforeUnmount(() => {
-      mediaQuery.removeEventListener('change', handleChange)
-    })
   })
 
   return {

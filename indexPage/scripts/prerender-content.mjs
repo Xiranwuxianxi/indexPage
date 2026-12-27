@@ -1,3 +1,4 @@
+import { isRetiredBlog } from '../src/config/content.js'
 /**
  * 构建后动态详情页预渲染（postbuild 第二步）
  *
@@ -33,8 +34,8 @@ const template = await readFile(path.join(distDir, 'index.html'), 'utf8')
 console.log(`[seo] 预渲染内容源：${getContentApiBase()}`)
 
 const [articles, errors, tools, projects] = await Promise.all([
-  fetchAllRecords('/api/v1/articles'),
-  fetchAllRecords('/api/v1/errors'),
+  Promise.resolve([]),
+  Promise.resolve([]),
   fetchAllRecords('/api/v1/tools'),
   fetchAllRecords('/api/v1/projects'),
 ])
@@ -75,14 +76,19 @@ for (const tool of tools) {
   await writeItem(safe ? `tools/${safe}` : null, buildToolPage(template, tool))
 }
 
-for (const project of projects) {
+for (const project of projects.filter((item) => !isRetiredBlog(item))) {
   const safe = project?.slug ? safeRoutePath(project.slug) : null
   await writeItem(safe ? `projects/${safe}` : null, buildProjectPage(template, project))
 }
 
 await writeFile(
   path.join(distDir, 'llms-full.txt'),
-  buildLlmsFullTxt({ articles, errors, tools, projects }),
+  buildLlmsFullTxt({
+    articles,
+    errors,
+    tools,
+    projects: projects.filter((item) => !isRetiredBlog(item)),
+  }),
   'utf8',
 )
 

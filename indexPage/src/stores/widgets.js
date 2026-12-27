@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import api from '../api/client.js'
+import { isRetiredBlog } from '../config/content.js'
 
 /**
  * 首页小组件 Store
@@ -28,7 +29,9 @@ export const useWidgetStore = defineStore('widgets', {
       this.error = null
       try {
         const data = await api.getWidgets()
-        this.platforms = data.platforms || []
+        this.platforms = (data.platforms || []).filter(
+          (platform) => platform.key !== 'halo' && !isRetiredBlog(platform),
+        )
         this.utilities = data.utilities || []
       } catch (err) {
         this.error = err.message || '加载小组件失败'
@@ -48,9 +51,7 @@ export const useWidgetStore = defineStore('widgets', {
     async fetchWeather() {
       try {
         // 单个城市失败不影响其它城市（如海外接口偶发超时）
-        const results = await Promise.allSettled(
-          WEATHER_CITIES.map((city) => api.getWeather(city)),
-        )
+        const results = await Promise.allSettled(WEATHER_CITIES.map((city) => api.getWeather(city)))
         const map = {}
         results.forEach((r) => {
           if (r.status === 'fulfilled' && r.value && r.value.city) {

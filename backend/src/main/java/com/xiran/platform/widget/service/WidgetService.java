@@ -102,9 +102,6 @@ public class WidgetService {
                 Map.of("key", "csandbox", "name", "代码运行平台", "subtitle", "C-Sandbox",
                         "description", "轻量级 C 语言在线编译环境，打开即写，适合快速验证想法、调试片段和记录实验结果。",
                         "href", "https://xiranya.cn/csandbox/", "icon", "⚡"),
-                Map.of("key", "halo", "name", "Halo 博客", "subtitle", "技术博客",
-                        "description", "基于 Halo 构建的个人技术博客，记录编译器、前后端工程、系统优化和持续学习的过程。",
-                        "href", "https://halo.xiranya.cn/", "icon", "📚"),
                 Map.of("key", "myblogs", "name", "简单博客", "subtitle", "随笔小站",
                         "description", "一个可以随手写日记、记录想法和沉淀生活片段的私人写作空间。",
                         "href", "https://xiranya.cn/myblogs/", "icon", "✍️"));

@@ -1,3 +1,5 @@
+import { simpleBlog } from './content.js'
+
 /**
  * 站点 SEO 与导航配置
  *
@@ -13,7 +15,7 @@ export const siteBrand = '希燃呀'
 
 export const siteName = '希燃呀开发者平台'
 
-export const siteTagline = '面向开发者的在线工具、报错解决方案与工程实验平台。'
+export const siteTagline = '实用工具、个人项目与日常记录的数字空间。'
 
 export const socialProfiles = [
   'https://github.com/Xiranwuxianxi',
@@ -33,7 +35,7 @@ export const siteNavigationLinks = [
     href: '/',
     url: `${siteBaseUrl}/`,
     type: 'router',
-    description: '希燃呀开发者平台首页，聚合在线工具、报错解决方案、技术文章与开源项目。',
+    description: '希燃呀的个人数字空间，收集实用工具、个人项目与简单博客。',
   },
   {
     id: 'tools',
@@ -43,24 +45,6 @@ export const siteNavigationLinks = [
     url: `${siteBaseUrl}/tools/`,
     type: 'router',
     description: 'Nginx 配置生成器、配置检查器、CORS 生成器、JWT 解析器等开发者在线工具。',
-  },
-  {
-    id: 'errors',
-    label: '错误知识库',
-    navLabel: '错误',
-    href: '/errors',
-    url: `${siteBaseUrl}/errors/`,
-    type: 'router',
-    description: '收录 Nginx、Spring Boot、Vue、Docker、Linux 常见开发错误与完整解决方案。',
-  },
-  {
-    id: 'articles',
-    label: '技术文章',
-    navLabel: '文章',
-    href: '/articles',
-    url: `${siteBaseUrl}/articles/`,
-    type: 'router',
-    description: 'Java、Vue、Nginx、Docker、AI 工程化等技术文章与实战教程。',
   },
   {
     id: 'projects',
@@ -90,20 +74,11 @@ export const siteNavigationLinks = [
     description: '轻量级 C 语言在线编译环境。',
   },
   {
-    id: 'blog',
-    label: '技术博客',
-    navLabel: '博客',
-    href: 'https://halo.xiranya.cn/',
-    url: 'https://halo.xiranya.cn/',
-    type: 'external',
-    description: '基于 Halo 构建的个人技术博客。',
-  },
-  {
     id: 'myblogs',
     label: '简单博客',
     navLabel: '博客',
-    href: `${siteBaseUrl}/myblogs/`,
-    url: `${siteBaseUrl}/myblogs/`,
+    href: simpleBlog.href,
+    url: simpleBlog.href,
     type: 'external',
     showInNav: true,
     description: '随手写日记、记录想法和沉淀生活片段的简单博客。',
@@ -117,11 +92,10 @@ export const siteNavigationLinks = [
 export const routeSeoMap = {
   home: {
     routeName: 'home',
-    title: '希燃呀 | 面向开发者的工具、报错解决方案与工程实验平台',
+    title: '希燃呀 | 工具、项目与日常',
     description:
-      '希燃呀开发者平台提供 Nginx 配置生成器、配置检查器、CORS 生成器、JWT 解析器等在线工具，以及报错解决方案、技术文章和开源项目。',
-    keywords:
-      '希燃呀,开发者平台,Nginx配置生成器,Vue部署,Spring Boot,CORS,JWT,在线工具,错误解决方案',
+      '希燃呀开发者平台提供 Nginx 配置生成器、配置检查器、CORS 生成器、JWT 解析器等在线工具，以及个人项目与简单博客入口。',
+    keywords: '希燃呀,在线工具,Nginx配置生成器,CORS,JWT,个人项目,简单博客',
     canonical: `${siteBaseUrl}/`,
     robots: 'index,follow',
   },
@@ -141,16 +115,15 @@ export const routeSeoMap = {
       '收录 Nginx、Spring Boot、Vue、Docker、Linux 常见开发错误，提供错误原因、配置示例与完整解决方案。',
     keywords: 'Nginx错误,Spring Boot错误,Vue错误,Docker错误,Linux错误,错误解决方案',
     canonical: `${siteBaseUrl}/errors/`,
-    robots: 'index,follow',
+    robots: 'noindex,follow',
   },
   articles: {
     routeName: 'articles',
     title: '技术文章 | 希燃呀开发者平台',
-    description:
-      'Java 后端、Vue 前端、Nginx/OpenResty、Docker、AI 工程化等技术文章与实战教程。',
+    description: 'Java 后端、Vue 前端、Nginx/OpenResty、Docker、AI 工程化等技术文章与实战教程。',
     keywords: '技术文章,Vue教程,Spring Boot教程,Nginx教程,Docker教程,AI工程化',
     canonical: `${siteBaseUrl}/articles/`,
-    robots: 'index,follow',
+    robots: 'noindex,follow',
   },
   tutorials: {
     routeName: 'tutorials',
@@ -165,8 +138,8 @@ export const routeSeoMap = {
     routeName: 'projects',
     title: '项目索引 | 希燃呀',
     description:
-      '集中浏览希燃呀的在线工具、技术实验和开源项目入口，包括 C-Sandbox 在线编译、日记空间、Halo 博客等。',
-    keywords: '希燃呀项目,C-Sandbox,在线编译,日记空间,Halo博客,开源项目',
+      '集中浏览希燃呀的在线工具、技术实验和开源项目入口，包括 C-Sandbox 在线编译与简单博客等。',
+    keywords: '希燃呀项目,C-Sandbox,在线编译,简单博客,开源项目',
     canonical: `${siteBaseUrl}/projects/`,
     robots: 'index,follow',
   },
@@ -182,8 +155,8 @@ export const routeSeoMap = {
   search: {
     routeName: 'search',
     title: '搜索 | 希燃呀开发者平台',
-    description: '搜索希燃呀开发者平台的工具、错误解决方案、技术文章和开源项目。',
-    keywords: '搜索,开发者工具,错误解决方案,技术文章',
+    description: '搜索希燃呀的实用工具与个人项目。',
+    keywords: '搜索,开发者工具,个人项目',
     canonical: `${siteBaseUrl}/search/`,
     robots: 'noindex,follow',
   },

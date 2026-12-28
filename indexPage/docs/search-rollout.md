@@ -34,11 +34,13 @@
 
 ## 提交
 
-Google Search Console 与 Bing Webmaster Tools 已验证主站；2026-12-28 分别提交了主站和博客两份 sitemap。后台处理和最终收录有延迟。
+Google Search Console、Bing Webmaster Tools 与 Yandex Webmaster 已验证主站；2026-12-28 分别提交了主站和博客两份 sitemap。后台处理和最终收录有延迟。Yandex 的根目录验证文件必须保留。
 
 运行 `npm run submit:indexnow` 前需先构建与上线。脚本检查线上所有权文件后，合并主站和博客地图的公开 URL，向官方 IndexNow 端点提交；200 / 202 仅表示接收，不代表收录。
 
-百度已验证，但当前 sitemap 配额为 0；手动链接提交遇到安全验证码。360、搜狗、神马和 Yandex 的账户步骤需按实际登录、协议、密码与验证码状态继续，不能把已打开页面视为提交完成。
+2026-12-28 已向 IndexNow 官方端点提交去重后的 48 条公开 URL，返回 HTTP 202（接收并等待处理）。
+
+百度已验证，但当前 sitemap 配额为 0；手动链接提交遇到安全验证码。360 和神马的 Gmail 注册表单已准备，仍需用户设置密码、完成验证并确认协议。搜狗当前注册页仅提供手机号与短信验证，Gmail 不能直接注册。不能把已打开页面视为提交完成。
 
 ## 验证
 

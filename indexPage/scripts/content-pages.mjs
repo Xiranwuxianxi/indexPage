@@ -422,6 +422,16 @@ export const buildLlmsFullTxt = ({ articles = [], errors = [], tools = [], proje
   )
   lines.push('')
 
+  lines.push('## 公开子站与博客')
+  lines.push('')
+  lines.push('- C-Sandbox：https://xiranya.cn/csandbox/ — 在线 C 语言编译环境。')
+  lines.push('- 提示词精修：https://xiranya.cn/promptup/ — 整理任务目标、背景与输出要求。')
+  lines.push('- ContentHub：https://xiranya.cn/contenthub/ — 一次打开多个视频平台发布页。')
+  lines.push('- 公开博客索引：https://xiranya.cn/myblogs/llms.txt')
+  lines.push('- 公开博客正文：https://xiranya.cn/myblogs/llms-full.txt')
+  lines.push('- 博客站点地图：https://xiranya.cn/myblogs/sitemap.xml')
+  lines.push('')
+
   lines.push('## 技术文章')
   lines.push('')
   for (const article of articles) {

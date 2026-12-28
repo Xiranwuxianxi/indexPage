@@ -143,7 +143,9 @@ jobs:
           EOF
 
       - name: Build and publish backend
-        if: github.event_name != 'workflow_dispatch' || inputs.deploy_backend
+        if: >-
+          (github.event_name == 'workflow_dispatch' && inputs.deploy_backend) ||
+          (github.event_name != 'workflow_dispatch' && !contains(github.event.head_commit.message, '[frontend-only]'))
         run: |
           mvn -B -f backend/pom.xml -DskipTests package
           mkdir -p "$RUNNER_TEMP/indexpage-backend"

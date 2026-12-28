@@ -29,6 +29,10 @@ siteNavigationLinks
   .filter((link) => link.url.startsWith(siteBaseUrl))
   .forEach((link) => pushStatic(link.url, link.url === `${siteBaseUrl}/` ? 1.0 : 0.8))
 
+// Independently deployed public tools on the same origin.
+pushStatic(`${siteBaseUrl}/promptup/`, 0.8)
+pushStatic(`${siteBaseUrl}/contenthub/`, 0.8)
+
 // routeSeoMap 中允许收录的静态路由（补充 siteNavigationLinks 未覆盖的，如 /tutorials/）
 Object.values(routeSeoMap)
   .filter((seo) => seo.robots?.startsWith('index'))

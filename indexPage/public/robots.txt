@@ -8,5 +8,12 @@ Disallow: /api/
 Disallow: /login
 Disallow: /register
 Disallow: /search
+Disallow: /diaries/
+Disallow: /linghang/
+Disallow: /love/
+Disallow: /nextcloud/
+Disallow: /monitor
+Disallow: /video-upload/
 
 Sitemap: https://xiranya.cn/sitemap.xml
+Sitemap: https://xiranya.cn/myblogs/sitemap.xml

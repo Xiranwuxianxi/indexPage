@@ -5,10 +5,15 @@ import { siteBaseUrl } from '../src/config/seo.js'
 
 const key = '8e467721b93e46c49d8c73b546f92b8e'
 const keyLocation = `${siteBaseUrl}/${key}.txt`
-const sitemap = await readFile(
+const mainSitemap = await readFile(
   fileURLToPath(new URL('../dist/sitemap.xml', import.meta.url)),
   'utf8',
 )
+const blogResponse = await fetch(`${siteBaseUrl}/myblogs/sitemap.xml`, {
+  signal: AbortSignal.timeout(15000),
+})
+if (!blogResponse.ok) throw new Error(`Blog sitemap HTTP ${blogResponse.status}`)
+const sitemap = `${mainSitemap}\n${await blogResponse.text()}`
 const urlList = [
   ...new Set(
     [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].replaceAll('&amp;', '&')),

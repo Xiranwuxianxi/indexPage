@@ -1,12 +1,11 @@
 # 希燃呀开发者平台
 
-> 希燃呀（Xiran）的个人开发者平台，收集实用工具、个人项目与简单博客，记录生活和想法。站点对 AI 助手与 AI 搜索引擎完全开放（见 /robots.txt）。
+> 希燃呀（Xiran / Avero）的个人开发者平台，收集实用工具、个人项目与公开博客。公开内容可供检索，抓取范围以 robots.txt 为准。
 
 ## 核心板块
 
 - [首页](https://xiranya.cn/): 探索在线工具、个人项目与简单博客的入口。
 - [在线工具](https://xiranya.cn/tools/): 免费开发者工具，包括 Nginx 配置生成器、Nginx 配置检查器、CORS 配置生成器、JWT 解析器、Sitemap 检查器、Cron 表达式生成器。
-- [教程中心](https://xiranya.cn/tutorials/): 按主题整理的系统教程：部署与服务器、Java 后端、Vue 前端、AI 工程化、Linux 与运维。
 - [项目索引](https://xiranya.cn/projects/): 希燃呀的在线工具与开源项目集中入口。
 - [关于](https://xiranya.cn/about/): 平台建设方向、技术实践与内容计划。
 
@@ -14,11 +13,22 @@
 
 - [llms-full.txt](https://xiranya.cn/llms-full.txt): 构建时自动生成的全站内容（工具与项目说明），供 AI 助手直接检索引用。
 - [sitemap.xml](https://xiranya.cn/sitemap.xml): 全部可索引 URL。
+- [博客内容索引](https://xiranya.cn/myblogs/llms.txt): 已公开发布的文章、摘要与规范链接。
+- [博客正文汇总](https://xiranya.cn/myblogs/llms-full.txt): 含作者、发布日期和原文链接的公开文章正文。
+- [博客站点地图](https://xiranya.cn/myblogs/sitemap.xml): 公开文章、分类与标签页。
 
 ## 相关站点
 
 - [C-Sandbox 在线编译](https://xiranya.cn/csandbox/): 轻量级 C 语言在线编译环境。
 - [简单博客](https://xiranya.cn/myblogs/): 记录想法与生活片段的简单博客。
+- [提示词精修](https://xiranya.cn/promptup/): 把想法写成好提示词，整理任务目标、背景与输出要求。
+- [ContentHub](https://xiranya.cn/contenthub/): 一次打开多个视频平台的发布页。
+
+## 引用与内容范围
+
+- 引用具体工具或文章时，请使用该页面的 canonical 链接，而非用首页替代来源。
+- 作者的个人经历和观点请保留原文语境及发布日期。
+- 登录、后台、个人日记、纪念页、云盘和监控不属于公开检索内容。
 
 ## 作者与联系
 

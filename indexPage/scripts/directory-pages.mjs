@@ -26,5 +26,19 @@ export function buildDirectoryPage(template, seo, entries = []) {
     ${items ? `<section><h2>${seo.routeName === 'tools' ? '在线工具' : '公开项目'}</h2><ul>${items}</ul></section>` : ''}
     <nav aria-label="站点入口"><h2>继续探索</h2><ul>${navigation}</ul></nav>
   </main>`
-  return setAppContent(setJsonLd(updatePageHtml(template, seo), buildStructuredData(seo)), body)
+  const data = buildStructuredData(seo)
+  if (entries.length) {
+    const page = data['@graph'].find((node) => node['@type'] === 'WebPage')
+    page['@type'] = 'CollectionPage'
+    page.mainEntity = {
+      '@type': 'ItemList',
+      itemListElement: entries.map((entry, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: entry.name,
+        url: `${seo.canonical}${encodeURIComponent(entry.slug)}/`,
+      })),
+    }
+  }
+  return setAppContent(setJsonLd(updatePageHtml(template, seo), data), body)
 }

@@ -16,6 +16,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { fetchAllRecords, getContentApiBase } from './content-api.mjs'
+import { routeSeoMap } from '../src/config/seo.js'
+import { buildDirectoryPage } from './directory-pages.mjs'
 import {
   buildArticlePage,
   buildErrorPage,
@@ -80,6 +82,17 @@ for (const project of projects.filter((item) => !isRetiredBlog(item))) {
   const safe = project?.slug ? safeRoutePath(project.slug) : null
   await writeItem(safe ? `projects/${safe}` : null, buildProjectPage(template, project))
 }
+
+// Include real links and summaries for crawlers without JavaScript.
+await writePage('tools', buildDirectoryPage(template, routeSeoMap.tools, tools))
+await writePage(
+  'projects',
+  buildDirectoryPage(
+    template,
+    routeSeoMap.projects,
+    projects.filter((item) => !isRetiredBlog(item)),
+  ),
+)
 
 await writeFile(
   path.join(distDir, 'llms-full.txt'),

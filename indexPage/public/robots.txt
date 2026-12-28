@@ -2,8 +2,9 @@
 User-agent: *
 Allow: /
 Disallow: /404
-Disallow: /admin/
-Disallow: /user/
+Disallow: /admin
+Disallow: /user
+Disallow: /api/
 Disallow: /login
 Disallow: /register
 Disallow: /search

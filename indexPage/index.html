@@ -15,12 +15,15 @@
     <meta name="theme-color" content="#f5f8fc" />
     <meta name="color-scheme" content="light" />
     <link rel="canonical" href="https://xiranya.cn/" />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64 128x128 256x256" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
 
     <!-- 搜索引擎站点验证：在 content 中填入各平台提供的验证码 -->
     <!-- <meta name="baidu-site-verification" content="YOUR_BAIDU_CODE" /> -->
     <!-- <meta name="google-site-verification" content="YOUR_GOOGLE_CODE" /> -->
-    <!-- <meta name="msvalidate.01" content="YOUR_BING_CODE" /> -->
+    <meta name="msvalidate.01" content="5FB38BFDB17ADEA18ED8BAAB9DD4815D" />
     <!-- <meta name="360-site-verification" content="YOUR_360_CODE" /> -->
     <!-- <meta name="sogou_site_verification" content="YOUR_SOGOU_CODE" /> -->
 
@@ -33,8 +36,13 @@
       content="希燃呀开发者平台提供 Nginx 配置生成器、配置检查器、CORS 生成器、JWT 解析器等在线工具，以及个人项目与简单博客入口。"
     />
     <meta property="og:url" content="https://xiranya.cn/" />
+    <meta property="og:image" content="https://xiranya.cn/social-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="希燃呀 · 工具、项目与日常" />
 
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://xiranya.cn/social-card.png" />
     <meta name="twitter:title" content="希燃呀 | 工具、项目与日常" />
     <meta
       name="twitter:description"
@@ -165,7 +173,7 @@
     </script>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app"><!--app-html--><!--/app-html--></div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

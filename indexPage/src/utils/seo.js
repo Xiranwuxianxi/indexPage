@@ -58,6 +58,7 @@ export const applyRouteSeo = (routeMeta = {}) => {
     property: 'og:description',
   })
   setMeta('meta[property="og:url"]', 'content', seo.canonical, { property: 'og:url' })
+  setMeta('meta[property="og:type"]', 'content', 'website', { property: 'og:type' })
   setMeta('meta[name="twitter:title"]', 'content', seo.title, { name: 'twitter:title' })
   setMeta('meta[name="twitter:description"]', 'content', seo.description, {
     name: 'twitter:description',

@@ -1,5 +1,17 @@
 import sanitizeHtml from 'sanitize-html'
 
+// Explicit boundaries preserve nested HTML when the homepage becomes a detail template.
+export const setAppContent = (html, content) => {
+  const markers = /<!--app-html-->[\s\S]*?<!--\/app-html-->/
+  if (markers.test(html)) {
+    return html.replace(markers, () => `<!--app-html-->${content}<!--/app-html-->`)
+  }
+  return html.replace(
+    /<div id="app">\s*<\/div>/,
+    () => `<div id="app"><!--app-html-->${content}<!--/app-html--></div>`,
+  )
+}
+
 /**
  * 构建期 SEO HTML 处理工具
  *

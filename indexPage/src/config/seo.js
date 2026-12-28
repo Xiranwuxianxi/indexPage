@@ -132,7 +132,7 @@ export const routeSeoMap = {
       '按主题整理的系统教程：部署与服务器、Java 后端、Vue 前端、AI 工程化、Linux 与运维。',
     keywords: '教程,部署教程,Java教程,Vue教程,AI教程,Linux教程',
     canonical: `${siteBaseUrl}/tutorials/`,
-    robots: 'index,follow',
+    robots: 'noindex,follow',
   },
   projects: {
     routeName: 'projects',

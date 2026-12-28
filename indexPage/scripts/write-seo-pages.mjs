@@ -2,8 +2,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { buildStructuredData, routeSeoMap } from '../src/config/seo.js'
-import { setJsonLd, updatePageHtml } from './seo-html-utils.mjs'
+import { routeSeoMap } from '../src/config/seo.js'
+import { buildDirectoryPage } from './directory-pages.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const distDir = process.argv[2]
@@ -11,10 +11,7 @@ const distDir = process.argv[2]
   : path.join(rootDir, 'dist')
 const indexPath = path.join(distDir, 'index.html')
 
-const withStructuredData = (template, seo) =>
-  setJsonLd(template, buildStructuredData(seo))
-
-const updateSeoPage = (template, seo) => withStructuredData(updatePageHtml(template, seo), seo)
+const updateSeoPage = buildDirectoryPage
 
 const writeRoutePage = async (routePath, seo, template) => {
   const routeDir = path.join(distDir, routePath)
@@ -31,11 +28,7 @@ for (const [key, seo] of Object.entries(routeSeoMap)) {
   if (key === 'home') {
     await writeFile(indexPath, updateSeoPage(template, seo), 'utf8')
   } else if (key === 'notFound') {
-    await writeFile(
-      path.join(distDir, '404.html'),
-      updateSeoPage(template, seo),
-      'utf8',
-    )
+    await writeFile(path.join(distDir, '404.html'), updateSeoPage(template, seo), 'utf8')
   } else {
     const routePath = seo.canonical.replace(/^https?:\/\/[^/]+\//, '').replace(/\/$/, '')
     if (routePath) {

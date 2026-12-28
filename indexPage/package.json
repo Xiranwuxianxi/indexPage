@@ -10,6 +10,7 @@
     "build": "vite build",
     "postbuild": "node scripts/write-seo-pages.mjs && node scripts/prerender-content.mjs",
     "test:seo": "node --test scripts/*.test.mjs",
+    "submit:indexnow": "node scripts/submit-indexnow.mjs",
     "preview": "vite preview",
     "format": "prettier --write --experimental-cli src/",
     "lint": "eslint .",

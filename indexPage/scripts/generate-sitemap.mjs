@@ -7,9 +7,11 @@ import { SitemapStream, streamToPromise } from 'sitemap'
 import { routeSeoMap, siteBaseUrl, siteNavigationLinks } from '../src/config/seo.js'
 import { fetchAllRecords } from './content-api.mjs'
 
-const now = new Date().toISOString().split('T')[0]
-
-const dateOnly = (value) => (value ? String(value).split(' ')[0] : now)
+// A build is not a content update. Only publish dates actually supplied by the CMS.
+const dateOnly = (value) => {
+  const match = String(value || '').match(/^\d{4}-\d{2}-\d{2}/)
+  return match && Number.isFinite(Date.parse(match[0])) ? match[0] : undefined
+}
 
 /* ---------- 静态路由 URL ---------- */
 
@@ -20,7 +22,7 @@ const pushStatic = (url, priority) => {
     return
   }
   seenUrls.add(url)
-  staticEntries.push({ url, lastmod: now, changefreq: 'weekly', priority })
+  staticEntries.push({ url, changefreq: 'weekly', priority })
 }
 
 siteNavigationLinks

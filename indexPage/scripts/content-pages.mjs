@@ -14,6 +14,7 @@ import {
   absoluteUrl,
   escapeHtml,
   sanitizeArticleHtml,
+  setAppContent,
   setJsonLd,
   setOgType,
   stripHtml,
@@ -116,10 +117,7 @@ const renderPage = (template, { seo, jsonLd, ogType = 'website', crumbs, bodyHtm
   }
 
   html = html.replace('</head>', `${prerenderStyle}\n  </head>`)
-  html = html.replace(
-    /<div id="app">[\s\S]*?<\/div>/,
-    `<div id="app">${wrapContent(crumbs, bodyHtml)}</div>`,
-  )
+  html = setAppContent(html, wrapContent(crumbs, bodyHtml))
 
   return html
 }
